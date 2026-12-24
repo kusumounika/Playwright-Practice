@@ -1,34 +1,52 @@
-import re
-from playwright.sync_api import Playwright, sync_playwright, expect
+from playwright.sync_api import Page, expect
 
 
-def run(playwright: Playwright) -> None:
-    browser = playwright.chromium.launch(headless=False)
-    context = browser.new_context()
-    page = context.new_page()
+def test_todo(page: Page):
+
     page.goto("https://demo.playwright.dev/todomvc/#/")
-    page.get_by_role("textbox", name="What needs to be done?").dblclick()
-    page.get_by_role("textbox", name="What needs to be done?").click()
-    page.get_by_role("textbox", name="What needs to be done?").fill("lock the door")
-    page.get_by_role("textbox", name="What needs to be done?").press("Enter")
-    page.get_by_role("textbox", name="What needs to be done?").fill("go to grocery shop")
-    page.get_by_role("textbox", name="What needs to be done?").press("Enter")
-    page.get_by_role("textbox", name="What needs to be done?").fill("Add items to cart")
-    page.get_by_role("textbox", name="What needs to be done?").press("Enter")
-    page.get_by_role("textbox", name="What needs to be done?").fill("pay the items at counter")
-    page.get_by_role("textbox", name="What needs to be done?").press("Enter")
-    page.get_by_role("textbox", name="What needs to be done?").fill("feed the dog")
-    page.get_by_role("textbox", name="What needs to be done?").press("Enter")
-    page.get_by_role("textbox", name="What needs to be done?").fill("come home")
-    page.get_by_role("textbox", name="What needs to be done?").press("Enter")
-    page.get_by_role("listitem").filter(has_text="lock the door").get_by_label("Toggle Todo").check()
-    page.get_by_role("listitem").filter(has_text="go to grocery shop").get_by_label("Toggle Todo").check()
-    
-    page.pause()
-    # ---------------------
-    #context.close()
-    #browser.close()
 
+    textbox = page.get_by_role(
+        "textbox", name="What needs to be done?"
+    )
 
-with sync_playwright() as playwright:
-    run(playwright)
+    tasks = [
+        "lock the door",
+        "go to grocery shop",
+        "Add items to cart",
+        "pay the items at counter",
+        "feed the dog",
+        "come home"
+    ]
+
+    # Add tasks
+    for task in tasks:
+        textbox.fill(task)
+        textbox.press("Enter")
+
+    # Mark two tasks as completed
+    page.get_by_role("listitem").filter(
+        has_text="lock the door"
+    ).get_by_label("Toggle Todo").check()
+
+    page.get_by_role("listitem").filter(
+        has_text="go to grocery shop"
+    ).get_by_label("Toggle Todo").check()
+
+    # Verify tasks were added
+    for task in tasks:
+        expect(
+            page.get_by_role("listitem").filter(has_text=task)
+        ).to_be_visible()
+
+    # Verify completed tasks
+    expect(
+        page.get_by_role("listitem").filter(
+            has_text="lock the door"
+        ).get_by_label("Toggle Todo")
+    ).to_be_checked()
+
+    expect(
+        page.get_by_role("listitem").filter(
+            has_text="go to grocery shop"
+        ).get_by_label("Toggle Todo")
+    ).to_be_checked()

@@ -46,3 +46,12 @@ PWDEBUG=1 pytest -s -k test_get_started_link
 Traces can be recorded by running your tests:
 pytest --tracing on
 
+Sync and Async API
+Playwright for Python comes with two APIs that do exactly the same things: 
+a sync API and an async API.
+
+The sync API runs each line to the end before the next line starts, like normal Python code.
+The async API uses Python's asyncio, with async and await, like the JavaScript API.
+
+Both APIs can also be used without pytest, in plain Python scripts.
+
