@@ -1,0 +1,48 @@
+playwright is a browser automation tool
+Playwright is a Python library to automate Chromium, Firefox and WebKit browsers with a single API. Playwright delivers automation that is ever-green, capable, reliable and fast.
+
+Playwright does not use http requests or executable drivers , it use websocket connections to interact with browsers. single API bundles autowaiting,netwrok interception ,tracing 
+and API testing right outof the box
+
+Playwright websocket:
+when test script is executed , websocket connection is established between browser and playwright test script.
+test script sends commands like page.click as lightweight json messages over that open pipe.
+As the connection stays open, the browser immediately pushes real-time events back to test script - such as dom changes, network responses,console errors or element visibility 
+This persistent websocket channel is the exact reason playwright is faster and handles autowaiting much more reliably than classic selenium webdriver 
+
+Playwright tests:
+Perform actions = starts with locating the elements
+ND Assertions
+it totally solves the flaky timeout isssues
+Install the playwright:
+pip install pytest-playwright
+Install the required browsers:
+playwright install
+Write tests and run
+pytest = by default run in chromium browser without headed mode
+browser window doesnt open and results are seen in terminal
+ pytest --headed = browser window is open and automatically closes
+Run tests on different browsers:
+pytest --browser webkit
+To specify multiple browsers to run:
+pytest --browser webkit --browser firefox
+To run tests in parallel:
+pytest --numprocesses 2
+
+Page, browser, and context = builtin fixture(creates setup nd teardown)
+#run the pytest and display the print statements[-s]
+python -m pytest .\tests\test_fixtures.py -s -vvv
+
+To generate testscripts automatically by codegen and playwright inspector:
+python -m playwright codegen --target python https://demo.playwright.dev/todomvc
+
+To debug all tests, run the following command.:
+PWDEBUG=1 pytest -s
+To debug one test file, run the command followed by the name of the test file that you want to debug.:
+PWDEBUG=1 pytest -s test_example.py
+To debug a specific test, add -k followed by the name of the test that you want to debug.:
+PWDEBUG=1 pytest -s -k test_get_started_link
+
+Traces can be recorded by running your tests:
+pytest --tracing on
+
